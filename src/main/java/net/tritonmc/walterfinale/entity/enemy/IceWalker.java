@@ -55,6 +55,8 @@ public class IceWalker extends Monster implements PolymerEntity, NamedEntity<Ice
     private static final UUID PROFILE_UUID = UUID.fromString("17789cc0-f98d-4edd-9db8-155ce6cc4dc6");
     private static final int ARMOR_COLOR = 0x03FCF8;
 
+    private static final int FREEZE_DURATION_TICKS = 100;
+
     public static AttributeSupplier.Builder createAttributes()
     {
         return Monster.createMonsterAttributes()
@@ -165,22 +167,6 @@ public class IceWalker extends Monster implements PolymerEntity, NamedEntity<Ice
     @Override
     protected SoundEvent getHurtSound(DamageSource source)
     {
-//        switch (source.getEntity())
-//        {
-//            case ServerPlayer player ->
-//            {
-//                boolean canHurt = player.getMainHandItem().is(ItemTags.PICKAXES);
-//                return canHurt ? SoundEvents.GLASS_BREAK : SoundEvents.ANVIL_LAND;
-//            }
-//            case AbstractHurtingProjectile ignored ->
-//            {
-//                return SoundEvents.ANVIL_LAND;
-//            }
-//            case null, default ->
-//            {
-//                return SoundEvents.GLASS_BREAK;
-//            }
-//        }
         return SoundEvents.GLASS_BREAK;
     }
 
@@ -223,5 +209,16 @@ public class IceWalker extends Monster implements PolymerEntity, NamedEntity<Ice
             }
         }
         return false;
+    }
+
+    @Override
+    public boolean doHurtTarget(ServerLevel level, Entity target)
+    {
+        boolean hurt = super.doHurtTarget(level, target);
+        if (hurt)
+        {
+            target.setTicksFrozen(Math.max(target.getTicksFrozen(), FREEZE_DURATION_TICKS));
+        }
+        return hurt;
     }
 }

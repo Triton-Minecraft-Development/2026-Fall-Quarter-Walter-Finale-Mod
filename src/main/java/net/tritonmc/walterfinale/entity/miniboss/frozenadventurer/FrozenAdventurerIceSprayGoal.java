@@ -185,7 +185,7 @@ public class FrozenAdventurerIceSprayGoal extends Goal {
 
             player.hurtServer(level, WFDamageTypes.getDamageSource(WFDamageTypes.ICE_SPRAY_MAGIC, level, this.mob), this.damage);
 
-            player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, this.freezeTicks, 100), this.mob);
+            player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, this.freezeTicks / 2, 100), this.mob);
             player.setTicksFrozen(Math.max(player.getTicksFrozen(), player.getTicksRequiredToFreeze() + this.freezeTicks));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_HURT_FREEZE, this.mob.getSoundSource(), 1.0f, 1.0f);
         }

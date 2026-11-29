@@ -154,7 +154,7 @@ public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEnt
         this.goalSelector.addGoal(0, new MarkerPathfinder(this, 1.25f, 50, 200));
         this.goalSelector.addGoal(0, new WalterPassengerPathfinder(this, 1.25f, 50));
 
-        this.goalSelector.addGoal(1, new FrozenAdventurerIceSprayGoal(this, 8, 30, ICE_SPRAY_DAMAGE, 300, 100));
+        this.goalSelector.addGoal(1, new FrozenAdventurerIceSprayGoal(this, 8, 30, ICE_SPRAY_DAMAGE, 300, 300));
         this.goalSelector.addGoal(2, new FrozenAdventurerMeleeGoal(this, 1.2, 5, 7, 20, 16));
         this.goalSelector.addGoal(2, new FrozenAdventurerBowGoal(this, 4, 20, 10, 20, 10, BOW_DAMAGE, 3.0f, 1.0f));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, ServerPlayer.class, 8.0f));
