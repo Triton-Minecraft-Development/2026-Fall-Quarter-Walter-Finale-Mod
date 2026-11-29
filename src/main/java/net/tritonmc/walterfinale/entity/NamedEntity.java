@@ -20,7 +20,7 @@ public interface NamedEntity<T extends LivingEntity> {
         float maxHealth = this.getInstance().getMaxHealth();
         float currentHealth = this.getInstance().getHealth();
 
-        Component health = Component.literal(ChatFormatting.WHITE + " (" + ChatFormatting.YELLOW + HEALTH_FORMAT.format(currentHealth) + ChatFormatting.WHITE + "/" + ChatFormatting.GREEN + HEALTH_FORMAT.format(maxHealth) + ChatFormatting.WHITE + ")");
+        Component health = Component.literal(ChatFormatting.WHITE + " (" + ChatFormatting.YELLOW + HEALTH_FORMAT.format(currentHealth) + ChatFormatting.WHITE + "/" + ChatFormatting.GREEN + HEALTH_FORMAT.format(maxHealth) + ChatFormatting.WHITE + ") " + ChatFormatting.RED + "❤");
 
         return Component.empty().append(this.getBaseName()).append(health);
     }
