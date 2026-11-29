@@ -39,6 +39,14 @@ public class MarkerPathfinder extends Goal {
         this(mob, speedModifier, DEFAULT_TARGET_DISTANCE_THRESHOLD, DEFAULT_MAX_DISTANCE_FROM_MARKER);
     }
 
+    /**
+     * Setting both targetDistanceThreshold and maxDistanceFromMarker to -1 will ignore these parameters,
+     * meaning if a player is around to target, they will always target the player before going to the marker.
+     * @param mob
+     * @param speedModifier
+     * @param targetDistanceThreshold The distance this mob's target must be within for the mob to ignore pathfinding to the marker.
+     * @param maxDistanceFromMarker The max distance the mob can be from the marker before giving up on chasing the target.
+     */
     public MarkerPathfinder(Mob mob, double speedModifier, double targetDistanceThreshold, double maxDistanceFromMarker)
     {
         this.mob = mob;
