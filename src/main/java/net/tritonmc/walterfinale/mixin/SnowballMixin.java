@@ -7,6 +7,7 @@ import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.phys.EntityHitResult;
 import net.tritonmc.walterfinale.WalterFinale;
+import net.tritonmc.walterfinale.entity.miniboss.frozenadventurer.FrozenAdventurer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -46,10 +47,15 @@ public abstract class SnowballMixin {
         if (hitEntity instanceof Blaze)
         {
             hitEntity.hurt(snowball.damageSources().thrown(snowball, snowball.getOwner()), 3f);
-        } else if (!(hitEntity instanceof SnowGolem))
+        }
+        else if (!(hitEntity instanceof SnowGolem))
         {
+            if (hitEntity instanceof FrozenAdventurer)
+            {
+                return;
+            }
             hitEntity.hurtServer(level, snowball.damageSources().thrown(snowball, snowball.getOwner()), DAMAGE);
-            hitEntity.setTicksFrozen(FREEZE_TICK_DURATION);
+            hitEntity.setTicksFrozen(Math.max(hitEntity.getTicksFrozen(), FREEZE_TICK_DURATION));
         }
     }
 }

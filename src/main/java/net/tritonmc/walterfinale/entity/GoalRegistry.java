@@ -8,7 +8,10 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
+import net.tritonmc.walterfinale.entity.miniboss.frozenadventurer.FrozenAdventurer;
 import net.tritonmc.walterfinale.entity.pathfind.MarkerPathfinder;
+import net.tritonmc.walterfinale.entity.pathfind.WalterPolarBearHurtByTargetGoal;
 import net.tritonmc.walterfinale.mixin.MobGoalsAccessor;
 import org.apache.commons.lang3.function.Predicates;
 
@@ -65,7 +68,7 @@ public class GoalRegistry {
             goals.addGoal(3, new LookAtPlayerGoal(golem, ServerPlayer.class, 6.0f));
             goals.addGoal(4, new RandomLookAroundGoal(golem));
 
-            targetGoals.addGoal(1, new HurtByTargetGoal(golem, SnowGolem.class).setAlertOthers(SnowGolem.class));
+            targetGoals.addGoal(1, new HurtByTargetGoal(golem, SnowGolem.class, FrozenAdventurer.class, PolarBear.class).setAlertOthers(SnowGolem.class, FrozenAdventurer.class, PolarBear.class));
             targetGoals.addGoal(2, new NearestAttackableTargetGoal<>(golem, ServerPlayer.class, false));
         });
 
@@ -83,8 +86,9 @@ public class GoalRegistry {
             goalSelector.addGoal(2, new LookAtPlayerGoal(polarBear, ServerPlayer.class, 6.0f));
             goalSelector.addGoal(3, new RandomLookAroundGoal(polarBear));
 
-            targetGoals.addGoal(1, polarBear.new PolarBearHurtByTargetGoal());
+            targetGoals.addGoal(1, new WalterPolarBearHurtByTargetGoal(polarBear, SnowGolem.class, FrozenAdventurer.class, PolarBear.class).setAlertOthers(SnowGolem.class, FrozenAdventurer.class, PolarBear.class));
             targetGoals.addGoal(2, new NearestAttackableTargetGoal<>(polarBear, ServerPlayer.class, false));
         });
+
     }
 }
