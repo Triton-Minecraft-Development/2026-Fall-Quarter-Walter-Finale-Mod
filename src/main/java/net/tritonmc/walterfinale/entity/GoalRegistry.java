@@ -70,7 +70,7 @@ public class GoalRegistry {
             goals.addGoal(3, new LookAtPlayerGoal(golem, ServerPlayer.class, 6.0f));
             goals.addGoal(4, new RandomLookAroundGoal(golem));
 
-            targetGoals.addGoal(1, new HurtByTargetGoal(golem, SnowGolem.class, FrozenAdventurer.class, PolarBear.class).setAlertOthers(SnowGolem.class, FrozenAdventurer.class, PolarBear.class));
+            targetGoals.addGoal(1, WFEntities.createWalterHurtByTargetGoal(golem));
             targetGoals.addGoal(2, new NearestAttackableTargetGoal<>(golem, ServerPlayer.class, false));
         });
 

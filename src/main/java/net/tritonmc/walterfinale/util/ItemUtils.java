@@ -5,13 +5,19 @@ import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -63,5 +69,16 @@ public class ItemUtils {
         skin.add("SKIN", urlJson);
         root.add("textures", skin);
         return root;
+    }
+
+    public static int getEnchantmentLevel(ItemStack stack, ResourceKey<Enchantment> enchantment, ServerLevel level)
+    {
+        ItemEnchantments enchantments = stack.getEnchantments();
+
+        Holder<Enchantment> enchantmentHolder = level.registryAccess()
+                .lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(enchantment);
+
+        return enchantments.getLevel(enchantmentHolder);
     }
 }

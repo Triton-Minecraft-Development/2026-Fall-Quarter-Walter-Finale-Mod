@@ -30,8 +30,10 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.tritonmc.walterfinale.WalterFinale;
 import net.tritonmc.walterfinale.damagetypes.WFDamageTypes;
 import net.tritonmc.walterfinale.entity.NamedEntity;
+import net.tritonmc.walterfinale.entity.WFEntities;
 import net.tritonmc.walterfinale.entity.miniboss.EatGoldenAppleGoal;
 import net.tritonmc.walterfinale.entity.pathfind.MarkerPathfinder;
+import net.tritonmc.walterfinale.entity.pathfind.WalterPassengerPathfinder;
 import net.tritonmc.walterfinale.util.ItemUtils;
 import net.tritonmc.walterfinale.util.ProfileUtils;
 import org.jspecify.annotations.Nullable;
@@ -40,6 +42,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Frozen Adventurer miniboss from Hypixel Skyblock's Catacombs Dungeon
+ * <p>
+ *     Appearance is a near 1:1 copy (minus the ice spray wand, which is now displayed as a breeze rod
+ *     for its stronger appearance to something ice-related). Pathfinding, aggro, and abilities are all
+ *     also basically the same, including the ice spray ability, golden apple healing, and bow/melee
+ *     attacking.
+ * </p>
+ * This is intended to be a very strong miniboss that should require at least 2 people to take down, or at
+ * least one skilled player
+ */
 public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEntity<FrozenAdventurer>, EatGoldenAppleGoal.IGoldenAppleMob {
 
     private static final String SKIN_TEXTURE = "ewogICJ0aW1lc3RhbXAiIDogMTc1Mzk2ODUyNDY5OSwKICAicHJvZmlsZUlkIiA6ICI5MWYwNGZlOTBmMzY0M2I1OGYyMGUzMzc1Zjg2ZDM5ZSIsCiAgInByb2ZpbGVOYW1lIiA6ICJTdG9ybVN0b3JteSIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS8zZGVlNTAxODFkYmMzMzZkMGQ5MDM1ZjYyMjQ0OGM0M2RhYTdmZGI1ZDdjYWFhOTFmNjdiM2JjNjQ4NmMzMjEwIgogICAgfQogIH0KfQ==";
@@ -139,15 +152,15 @@ public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEnt
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(0, new EatGoldenAppleGoal<>(this, 0.3f, 0.5f));
         this.goalSelector.addGoal(0, new MarkerPathfinder(this, 1.25f, 50, 200));
+        this.goalSelector.addGoal(0, new WalterPassengerPathfinder(this, 1.25f, 50));
 
-
-        this.goalSelector.addGoal(1, new FrozenAdventurerIceSprayGoal(this, 8, 30, ICE_SPRAY_DAMAGE, 300, 100));
+        this.goalSelector.addGoal(1, new FrozenAdventurerIceSprayGoal(this, 8, 30, ICE_SPRAY_DAMAGE, 300, 300));
         this.goalSelector.addGoal(2, new FrozenAdventurerMeleeGoal(this, 1.2, 5, 7, 20, 16));
         this.goalSelector.addGoal(2, new FrozenAdventurerBowGoal(this, 4, 20, 10, 20, 10, BOW_DAMAGE, 3.0f, 1.0f));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, ServerPlayer.class, 8.0f));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, SnowGolem.class, FrozenAdventurer.class, PolarBear.class));
+        this.targetSelector.addGoal(1, WFEntities.createWalterHurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, ServerPlayer.class, false));
     }
 

@@ -8,10 +8,15 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
 import net.tritonmc.walterfinale.WalterFinale;
+import net.tritonmc.walterfinale.entity.enemy.IceWalker;
 import net.tritonmc.walterfinale.entity.miniboss.frozenadventurer.FrozenAdventurer;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class WFEntities {
@@ -22,9 +27,17 @@ public final class WFEntities {
             Registries.ENTITY_TYPE, WalterFinale.of("frozen_adventurer")
     );
 
+    public static final ResourceKey<EntityType<?>> ICE_WALKER_KEY = ResourceKey.create(
+            Registries.ENTITY_TYPE, WalterFinale.of("ice_walker")
+    );
+
     public static final EntityType<FrozenAdventurer> FROZEN_ADVENTURER = register(FROZEN_ADVENTURER_KEY,
-            EntityType.Builder.of(FrozenAdventurer::new, MobCategory.MONSTER
-    ).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(8), FrozenAdventurer.createAttributes());
+            EntityType.Builder.of(FrozenAdventurer::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(8), FrozenAdventurer.createAttributes());
+
+    public static final EntityType<IceWalker> ICE_WALKER = register(ICE_WALKER_KEY,
+            EntityType.Builder.of(IceWalker::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(8), IceWalker.createAttributes());
 
     private static <T extends LivingEntity> EntityType<T> register(ResourceKey<EntityType<?>> resourceKey, EntityType.Builder<T> value, AttributeSupplier.Builder attributes)
     {
@@ -41,5 +54,10 @@ public final class WFEntities {
             PolymerEntityUtils.registerType(entry.getKey());
         }
 
+    }
+
+    public static HurtByTargetGoal createWalterHurtByTargetGoal(PathfinderMob mob)
+    {
+        return new HurtByTargetGoal(mob, SnowGolem.class, FrozenAdventurer.class, PolarBear.class, IceWalker.class).setAlertOthers(SnowGolem.class, FrozenAdventurer.class, PolarBear.class, IceWalker.class);
     }
 }
