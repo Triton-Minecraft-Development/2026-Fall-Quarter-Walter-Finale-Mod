@@ -3,6 +3,7 @@ package net.tritonmc.walterfinale.mixin;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.phys.EntityHitResult;
@@ -53,6 +54,13 @@ public abstract class SnowballMixin {
             if (hitEntity instanceof FrozenAdventurer)
             {
                 return;
+            }
+            if (hitEntity instanceof PolarBear bear)
+            {
+                if (bear.entityTags().contains(WalterFinale.MOD_ID))
+                {
+                    return;
+                }
             }
             hitEntity.hurtServer(level, snowball.damageSources().thrown(snowball, snowball.getOwner()), DAMAGE);
             hitEntity.setTicksFrozen(Math.max(hitEntity.getTicksFrozen(), FREEZE_TICK_DURATION));

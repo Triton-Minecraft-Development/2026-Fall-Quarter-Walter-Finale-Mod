@@ -206,6 +206,12 @@ public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEnt
     }
 
     @Override
+    public boolean canFreeze()
+    {
+        return false;
+    }
+
+    @Override
     public Component getBaseName()
     {
         return Component.literal("Frozen Adventurer").withStyle(ChatFormatting.BOLD, ChatFormatting.LIGHT_PURPLE);

@@ -126,7 +126,7 @@ public class MarkerPathfinder extends Goal {
         }
         this.ticksUntilNextPathRecalculation = Math.max(this.ticksUntilNextPathRecalculation - 1, 0);
         Optional<Vec3> targetPosOpt = WaveMarkerManager.getWavePosition(serverLevel);
-        if (this.ticksUntilNextPathRecalculation == 0 && targetPosOpt.isPresent())
+        if (this.ticksUntilNextPathRecalculation <= 0 && targetPosOpt.isPresent())
         {
             Vec3 targetPos = targetPosOpt.get();
             this.ticksUntilNextPathRecalculation = 4 + this.mob.getRandom().nextInt(7);

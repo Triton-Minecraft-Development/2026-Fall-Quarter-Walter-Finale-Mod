@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.tritonmc.walterfinale.WalterFinale;
 import net.tritonmc.walterfinale.entity.pathfind.MarkerPathfinder;
+import net.tritonmc.walterfinale.entity.pathfind.WalterPassengerPathfinder;
 import net.tritonmc.walterfinale.mixin.MobGoalsAccessor;
 import org.jspecify.annotations.NonNull;
 
@@ -33,6 +34,7 @@ public class WalterEventHandler implements ServerEntityEvents.Load {
         {
             MobGoalsAccessor goalsAccessor = (MobGoalsAccessor) mob;
             goalsAccessor.goalSelector().addGoal(0, new MarkerPathfinder(mob, 1.25f));
+            goalsAccessor.goalSelector().addGoal(0, new WalterPassengerPathfinder(mob, 1.25f, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD));
             return;
         }
         GoalRegistry.acceptMob(mob, op.get());

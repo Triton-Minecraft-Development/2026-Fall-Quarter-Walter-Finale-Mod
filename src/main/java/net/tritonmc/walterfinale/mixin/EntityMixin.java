@@ -8,6 +8,7 @@ import net.tritonmc.walterfinale.WalterFinale;
 import net.tritonmc.walterfinale.entity.GoalRegistry;
 import net.tritonmc.walterfinale.entity.WaveMarkerManager;
 import net.tritonmc.walterfinale.entity.pathfind.MarkerPathfinder;
+import net.tritonmc.walterfinale.entity.pathfind.WalterPassengerPathfinder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -53,6 +54,7 @@ public abstract class EntityMixin {
             {
                 MobGoalsAccessor goalsAccessor = (MobGoalsAccessor) mob;
                 goalsAccessor.goalSelector().addGoal(0, new MarkerPathfinder(mob, 1.25f));
+                goalsAccessor.goalSelector().addGoal(0, new WalterPassengerPathfinder(mob, 1.25f, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD));
                 return;
             }
             GoalRegistry.acceptMob(mob, op.get());
