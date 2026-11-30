@@ -9,6 +9,7 @@ import net.tritonmc.walterfinale.entity.GoalRegistry;
 import net.tritonmc.walterfinale.entity.WaveMarkerManager;
 import net.tritonmc.walterfinale.entity.pathfind.MarkerPathfinder;
 import net.tritonmc.walterfinale.entity.pathfind.WalterPassengerPathfinder;
+import net.tritonmc.walterfinale.util.NameUtils;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -42,6 +43,10 @@ public abstract class EntityMixin {
         if (!cir.getReturnValue())
         {
             return;
+        }
+        if (entity instanceof LivingEntity livingEntity)
+        {
+            NameUtils.updateName(livingEntity);
         }
         if (tag.equals(WalterFinale.MOD_ID))
         {

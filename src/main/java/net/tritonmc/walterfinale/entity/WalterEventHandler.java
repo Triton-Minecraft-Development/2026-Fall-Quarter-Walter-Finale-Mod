@@ -1,13 +1,16 @@
 package net.tritonmc.walterfinale.entity;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.tritonmc.walterfinale.WalterFinale;
 import net.tritonmc.walterfinale.entity.pathfind.MarkerPathfinder;
 import net.tritonmc.walterfinale.entity.pathfind.WalterPassengerPathfinder;
 import net.tritonmc.walterfinale.mixin.MobGoalsAccessor;
+import net.tritonmc.walterfinale.util.NameUtils;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Optional;
@@ -24,6 +27,10 @@ public class WalterEventHandler implements ServerEntityEvents.Load {
     @Override
     public void onLoad(Entity entity, @NonNull ServerLevel level)
     {
+        if (entity instanceof LivingEntity livingEntity)
+        {
+            NameUtils.updateName(livingEntity);
+        }
         if (!entity.entityTags().contains(WalterFinale.MOD_ID) || !(entity instanceof Mob mob))
         {
             return;
