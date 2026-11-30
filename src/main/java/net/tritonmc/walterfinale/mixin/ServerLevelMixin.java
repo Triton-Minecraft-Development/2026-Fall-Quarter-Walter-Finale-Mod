@@ -1,15 +1,21 @@
 package net.tritonmc.walterfinale.mixin;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Marker;
+import net.tritonmc.walterfinale.entity.NamedEntity;
 import net.tritonmc.walterfinale.entity.WaveMarkerManager;
+import net.tritonmc.walterfinale.util.NameUtils;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.Optional;
 
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin {
@@ -29,6 +35,7 @@ public abstract class ServerLevelMixin {
         }
         if (!(entity instanceof Marker marker))
         {
+            NameUtils.updateName(entity);
             return;
         }
         if (!entity.entityTags().contains(WaveMarkerManager.MARKER_ID))

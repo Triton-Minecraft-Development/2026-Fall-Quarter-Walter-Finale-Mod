@@ -2,12 +2,14 @@ package net.tritonmc.walterfinale.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.tritonmc.walterfinale.damagetypes.WFDamageTypes;
 import net.tritonmc.walterfinale.entity.NamedEntity;
+import net.tritonmc.walterfinale.util.NameUtils;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,6 +17,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.Optional;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
@@ -29,6 +33,7 @@ public abstract class LivingEntityMixin {
         LivingEntity entity = (LivingEntity) (Object) this;
         if (!(entity instanceof NamedEntity<?> namedEntity))
         {
+            NameUtils.updateName(entity);
             return;
         }
         entity.setCustomName(namedEntity.updateName());
@@ -45,6 +50,7 @@ public abstract class LivingEntityMixin {
         LivingEntity entity = (LivingEntity) (Object) this;
         if (!(entity instanceof NamedEntity<?> namedEntity))
         {
+            NameUtils.updateName(entity);
             return;
         }
         entity.setCustomName(namedEntity.updateName());
