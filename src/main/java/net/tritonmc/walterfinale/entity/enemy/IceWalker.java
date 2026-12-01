@@ -34,6 +34,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.tritonmc.walterfinale.entity.NamedEntity;
 import net.tritonmc.walterfinale.entity.WFEntities;
 import net.tritonmc.walterfinale.entity.pathfind.MarkerPathfinder;
@@ -56,6 +58,9 @@ public class IceWalker extends Monster implements PolymerEntity, NamedEntity<Ice
     private static final int ARMOR_COLOR = 0x03FCF8;
 
     private static final int FREEZE_DURATION_TICKS = 100;
+    private static final String TAG_INITIALIZED = "walter_finale_initialized";
+
+    private boolean initialized;
 
     public static AttributeSupplier.Builder createAttributes()
     {
@@ -82,7 +87,21 @@ public class IceWalker extends Monster implements PolymerEntity, NamedEntity<Ice
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData)
     {
         groupData = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
-        this.populateDefaultEquipmentSlots(level.getRandom(), difficulty);
+        this.initializeSpawn(level.getRandom(), difficulty);
+        return groupData;
+    }
+
+    /**
+     * Applies this mob's spawn setup (equipment, name, health, persistence).
+     * <p>
+     *     Normally run from {@link #finalizeSpawn}, but vanilla skips that method when an entity is
+     *     summoned with NBT (e.g. {@code /summon ... {Tags:[...]}}), so {@link #tick()} also runs this
+     *     once if it has never been applied.
+     * </p>
+     */
+    private void initializeSpawn(RandomSource random, DifficultyInstance difficulty)
+    {
+        this.populateDefaultEquipmentSlots(random, difficulty);
         this.setCustomName(this.updateName());
         this.setCustomNameVisible(true);
 
@@ -96,7 +115,31 @@ public class IceWalker extends Monster implements PolymerEntity, NamedEntity<Ice
             instance.setBaseValue(this.getAttributeBaseValue(Attributes.MAX_HEALTH));
         }
         this.setPersistenceRequired();
-        return groupData;
+        this.initialized = true;
+    }
+
+    @Override
+    public void tick()
+    {
+        if (!this.initialized && this.level() instanceof ServerLevel serverLevel)
+        {
+            this.initializeSpawn(serverLevel.getRandom(), serverLevel.getCurrentDifficultyAt(this.blockPosition()));
+        }
+        super.tick();
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output)
+    {
+        super.addAdditionalSaveData(output);
+        output.putBoolean(TAG_INITIALIZED, this.initialized);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input)
+    {
+        super.readAdditionalSaveData(input);
+        this.initialized = input.getBooleanOr(TAG_INITIALIZED, false);
     }
 
     @Override

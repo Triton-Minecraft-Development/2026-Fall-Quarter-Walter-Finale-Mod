@@ -10,6 +10,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -27,6 +29,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.tritonmc.walterfinale.WalterFinale;
 import net.tritonmc.walterfinale.damagetypes.WFDamageTypes;
 import net.tritonmc.walterfinale.entity.NamedEntity;
@@ -67,6 +71,7 @@ public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEnt
     private static final float ICE_SPRAY_DAMAGE = 6;
     private static final float BOW_DAMAGE = 4;
     private static final float AURA_DAMAGE = 2;
+    private static final String TAG_INITIALIZED = "walter_finale_initialized";
 
     public static ItemStack createIceSpray()
     {
@@ -95,6 +100,7 @@ public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEnt
 
     private int iceSprayCooldown;
     private int goldenAppleCooldown;
+    private boolean initialized;
 
     public FrozenAdventurer(EntityType<? extends FrozenAdventurer> type, Level level)
     {
@@ -113,7 +119,21 @@ public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEnt
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData)
     {
         groupData = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
-        this.populateDefaultEquipmentSlots(level.getRandom(), difficulty);
+        this.initializeSpawn(level.getRandom(), difficulty);
+        return groupData;
+    }
+
+    /**
+     * Applies this mob's spawn setup (equipment, name, health, persistence).
+     * <p>
+     *     Normally run from {@link #finalizeSpawn}, but vanilla skips that method when an entity is
+     *     summoned with NBT (e.g. {@code /summon ... {Tags:[...]}}), so {@link #tick()} also runs this
+     *     once if it has never been applied.
+     * </p>
+     */
+    private void initializeSpawn(RandomSource random, DifficultyInstance difficulty)
+    {
+        this.populateDefaultEquipmentSlots(random, difficulty);
         this.setCustomName(this.updateName());
         this.setCustomNameVisible(true);
 
@@ -127,7 +147,31 @@ public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEnt
             instance.setBaseValue(this.getAttributeBaseValue(Attributes.MAX_HEALTH));
         }
         this.setPersistenceRequired();
-        return groupData;
+        this.initialized = true;
+    }
+
+    @Override
+    public void tick()
+    {
+        if (!this.initialized && this.level() instanceof ServerLevel serverLevel)
+        {
+            this.initializeSpawn(serverLevel.getRandom(), serverLevel.getCurrentDifficultyAt(this.blockPosition()));
+        }
+        super.tick();
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output)
+    {
+        super.addAdditionalSaveData(output);
+        output.putBoolean(TAG_INITIALIZED, this.initialized);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input)
+    {
+        super.readAdditionalSaveData(input);
+        this.initialized = input.getBooleanOr(TAG_INITIALIZED, false);
     }
 
     @Override
@@ -197,6 +241,10 @@ public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEnt
                 bolt.setVisualOnly(true);
                 bolt.setPos(player.position());
                 level.addFreshEntity(bolt);
+                if (!player.hasEffect(MobEffects.SLOWNESS))
+                {
+                    player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60));
+                }
             }
         }
 
