@@ -11,6 +11,7 @@ import net.tritonmc.walterfinale.entity.pathfind.MarkerPathfinder;
 import net.tritonmc.walterfinale.entity.pathfind.WalterPassengerPathfinder;
 import net.tritonmc.walterfinale.mixin.MobGoalsAccessor;
 import net.tritonmc.walterfinale.util.NameUtils;
+import net.tritonmc.walterfinale.util.tag.WFEntityTags;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Optional;
@@ -37,7 +38,7 @@ public class WalterEventHandler implements ServerEntityEvents.Load {
         }
 
         Optional<BiConsumer<? extends Mob, MobGoalsAccessor>> op = GoalRegistry.get(mob.getType());
-        if (op.isEmpty())
+        if (op.isEmpty() && !mob.is(WFEntityTags.WALTER_MOB))
         {
             MobGoalsAccessor goalsAccessor = (MobGoalsAccessor) mob;
             goalsAccessor.goalSelector().addGoal(0, new MarkerPathfinder(mob, 1.25f));

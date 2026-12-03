@@ -10,6 +10,7 @@ import net.tritonmc.walterfinale.entity.WaveMarkerManager;
 import net.tritonmc.walterfinale.entity.pathfind.MarkerPathfinder;
 import net.tritonmc.walterfinale.entity.pathfind.WalterPassengerPathfinder;
 import net.tritonmc.walterfinale.util.NameUtils;
+import net.tritonmc.walterfinale.util.tag.WFEntityTags;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -55,7 +56,7 @@ public abstract class EntityMixin {
                 return;
             }
             Optional<BiConsumer<? extends Mob, MobGoalsAccessor>> op = GoalRegistry.get(mob.getType());
-            if (op.isEmpty())
+            if (op.isEmpty() && !mob.is(WFEntityTags.WALTER_MOB))
             {
                 MobGoalsAccessor goalsAccessor = (MobGoalsAccessor) mob;
                 goalsAccessor.goalSelector().addGoal(0, new MarkerPathfinder(mob, 1.25f));

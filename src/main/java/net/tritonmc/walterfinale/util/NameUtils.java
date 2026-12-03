@@ -2,6 +2,7 @@ package net.tritonmc.walterfinale.util;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.tritonmc.walterfinale.entity.NamedEntity;
@@ -38,7 +39,7 @@ public class NameUtils {
                 return;
             }
             livingEntity.setCustomName(nameTag.get());
-            livingEntity.setCustomNameVisible(true);
+            livingEntity.setCustomNameVisible(!livingEntity.hasEffect(MobEffects.INVISIBILITY));
         }
     }
 

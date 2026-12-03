@@ -1,11 +1,11 @@
 package net.tritonmc.walterfinale.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.tritonmc.walterfinale.damagetypes.WFDamageTypes;
 import net.tritonmc.walterfinale.entity.NamedEntity;
@@ -14,11 +14,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Optional;
+import java.util.Collection;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
@@ -37,7 +36,7 @@ public abstract class LivingEntityMixin {
             return;
         }
         entity.setCustomName(namedEntity.updateName());
-        entity.setCustomNameVisible(true);
+        entity.setCustomNameVisible(!entity.hasEffect(MobEffects.INVISIBILITY));
     }
 
     @Inject(method = "heal", at = @At("TAIL"))
@@ -54,8 +53,39 @@ public abstract class LivingEntityMixin {
             return;
         }
         entity.setCustomName(namedEntity.updateName());
-        entity.setCustomNameVisible(true);
+        entity.setCustomNameVisible(!entity.hasEffect(MobEffects.INVISIBILITY));
     }
+
+    @Inject(method = "onEffectAdded", at = @At("HEAD"))
+    private void onEffectAdded(MobEffectInstance effect, Entity source, CallbackInfo ci)
+    {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (effect.is(MobEffects.INVISIBILITY))
+        {
+            entity.setCustomNameVisible(false);
+        }
+    }
+
+    @Inject(method = "onEffectsRemoved", at = @At("HEAD"))
+    private void onEffectsRemoved(Collection<MobEffectInstance> effects, CallbackInfo ci)
+    {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        for (MobEffectInstance effectInstance : effects)
+        {
+            if (effectInstance.is(MobEffects.INVISIBILITY))
+            {
+                entity.setCustomNameVisible(true);
+                return;
+            }
+        }
+    }
+
+    /**
+     * Fraction of armor protection that is lost against damage dealt by the {@linkplain net.tritonmc.walterfinale.entity.miniboss.frostbittenassassin.FrostbittenAssassin Frostbitten Assassin}
+     * Armor is 30% less effective.
+     */
+    @Unique
+    private static final float FROSTBITTEN_ASSASSIN_ARMOR_PENALTY = 0.3f;
 
     /**
      * Since {@code bypasses_armor} also inherits {@code bypasses_shield}, this allows the {@linkplain WFDamageTypes#ICE_SPRAY_MAGIC ice spray magic}
@@ -67,6 +97,9 @@ public abstract class LivingEntityMixin {
         if (damageSource.is(WFDamageTypes.ICE_SPRAY_MAGIC))
         {
             cir.setReturnValue(damage);
+        } else if (damageSource.is(WFDamageTypes.FROSTBITTEN_ASSASSIN_DAMAGE))
+        {
+            cir.setReturnValue(damage * (1 - FROSTBITTEN_ASSASSIN_ARMOR_PENALTY));
         }
     }
 
@@ -76,6 +109,14 @@ public abstract class LivingEntityMixin {
      */
     @Unique
     private static final float ICE_MAGIC_ENCHANTMENT_PENALTY = 0.7f;
+
+    /**
+     * Fraction of enchantment protection that is lost against damage dealt by the
+     * {@linkplain net.tritonmc.walterfinale.entity.miniboss.frostbittenassassin.FrostbittenAssassin Frostbitten Assassin}. Enchantments are
+     * 50% less effective.
+     */
+    @Unique
+    private static final float FROSTBITTEN_ASSASSIN_ENCHANTMENT_PENALTY = 0.5f;
 
     /**
      * Reduces the enchantment protection value (e.g. from Protection) by {@link #ICE_MAGIC_ENCHANTMENT_PENALTY}
@@ -94,6 +135,10 @@ public abstract class LivingEntityMixin {
         if (damageSource.is(WFDamageTypes.ICE_SPRAY_MAGIC) || damageSource.is(WFDamageTypes.FROZEN_AURA_MAGIC))
         {
             return enchantmentProtection * (1.0f - ICE_MAGIC_ENCHANTMENT_PENALTY);
+        }
+        if (damageSource.is(WFDamageTypes.FROSTBITTEN_ASSASSIN_DAMAGE))
+        {
+            return enchantmentProtection * (1.0f - FROSTBITTEN_ASSASSIN_ENCHANTMENT_PENALTY);
         }
         return enchantmentProtection;
     }
