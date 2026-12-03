@@ -9,6 +9,7 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.phys.EntityHitResult;
 import net.tritonmc.walterfinale.WalterFinale;
 import net.tritonmc.walterfinale.entity.miniboss.frozenadventurer.FrozenAdventurer;
+import net.tritonmc.walterfinale.util.tag.WFEntityTags;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -51,7 +52,7 @@ public abstract class SnowballMixin {
         }
         else if (!(hitEntity instanceof SnowGolem))
         {
-            if (hitEntity instanceof FrozenAdventurer)
+            if (hitEntity.is(WFEntityTags.WALTER_MOB))
             {
                 return;
             }
