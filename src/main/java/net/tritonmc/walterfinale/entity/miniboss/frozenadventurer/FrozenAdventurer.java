@@ -33,6 +33,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.tritonmc.walterfinale.WalterFinale;
 import net.tritonmc.walterfinale.damagetypes.WFDamageTypes;
+import net.tritonmc.walterfinale.entity.AbstractPlayerMonster;
 import net.tritonmc.walterfinale.entity.NamedEntity;
 import net.tritonmc.walterfinale.entity.WFEntities;
 import net.tritonmc.walterfinale.entity.miniboss.EatGoldenAppleGoal;
@@ -57,7 +58,7 @@ import java.util.UUID;
  * This is intended to be a very strong miniboss that should require at least 2 people to take down, or at
  * least one skilled player
  */
-public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEntity<FrozenAdventurer>, EatGoldenAppleGoal.IGoldenAppleMob {
+public class FrozenAdventurer extends AbstractPlayerMonster<FrozenAdventurer> implements EatGoldenAppleGoal.IGoldenAppleMob {
 
     private static final String SKIN_TEXTURE = "ewogICJ0aW1lc3RhbXAiIDogMTc1Mzk2ODUyNDY5OSwKICAicHJvZmlsZUlkIiA6ICI5MWYwNGZlOTBmMzY0M2I1OGYyMGUzMzc1Zjg2ZDM5ZSIsCiAgInByb2ZpbGVOYW1lIiA6ICJTdG9ybVN0b3JteSIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS8zZGVlNTAxODFkYmMzMzZkMGQ5MDM1ZjYyMjQ0OGM0M2RhYTdmZGI1ZDdjYWFhOTFmNjdiM2JjNjQ4NmMzMjEwIgogICAgfQogIH0KfQ==";
     private static final String SKIN_SIGNATURE = "kpxCgHLMKiC8wmGzNdCb82CA+Z0T+ayMHBNJg26x3vxQxe73VE4WC2MdqX57FbwqvNHEdvWl6dzbyr+VKuHFLFgRVLCx6SmEdsed19mfOTwWVOFmljoCyy18B9x4k4BeRV/2SQv/HLSdRPOGaoEhxKlWBomV8Epl5oBiDq5fsasg2b9xA3OMzST0bscxFhkgQseSjRygrkzdQL604kqJERfWj5B1uJWGuttWgyOXI4pJIpR/2tWfL5N+P+I9StlvTHGOzq8h+0ajkDo1GXCf2mqsin/SpQTPR2s18WCOjI1MkgvvgtMxEMXZjdHCDB044coj3EfRzJw+zcjjiQw/NThw3Rjp6qJQs4ulyqXp9rKjU9MOML42nfk1utJZhFyAe6ZqY5APNfpgAt9yCYOWQpwqKezmN08eWaGRNwOvxUAZ/XwYmi7Istg0NCW6558WhdZ6ZWM8ctxNN+WPP+aUBkJ+rcUSdNhVJByrjOc+qesM09dYTCQgdt7SxtllzbnKndNmYK+CTj30aOh3ck2rfO2UpNTRtLiaG/44zt5797bO+wFpdpZ7Id50qH0MA7gbdIWPyD6u11ky1pxNdjR3LrvCMoD0GF0Qadj3Zxg4Ke1blK9IIPslTYV5GqGVk4rP82JyFdS+LS4dBl2WBOevyI4ouQt9gVoMUHktSiSzOEo=";
@@ -71,7 +72,6 @@ public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEnt
     private static final float ICE_SPRAY_DAMAGE = 6;
     private static final float BOW_DAMAGE = 4;
     private static final float AURA_DAMAGE = 2;
-    private static final String TAG_INITIALIZED = "walter_finale_initialized";
 
     public static ItemStack createIceSpray()
     {
@@ -100,7 +100,6 @@ public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEnt
 
     private int iceSprayCooldown;
     private int goldenAppleCooldown;
-    private boolean initialized;
 
     public FrozenAdventurer(EntityType<? extends FrozenAdventurer> type, Level level)
     {
@@ -110,84 +109,23 @@ public class FrozenAdventurer extends Monster implements PolymerEntity, NamedEnt
     }
 
     @Override
-    public EntityType<?> getPolymerEntityType(PacketContext context)
-    {
-        return EntityTypes.MANNEQUIN;
+    protected String skinValue() {
+        return SKIN_TEXTURE;
     }
 
     @Override
-    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData)
-    {
-        groupData = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
-        this.initializeSpawn(level.getRandom(), difficulty);
-        return groupData;
-    }
-
-    /**
-     * Applies this mob's spawn setup (equipment, name, health, persistence).
-     * <p>
-     *     Normally run from {@link #finalizeSpawn}, but vanilla skips that method when an entity is
-     *     summoned with NBT (e.g. {@code /summon ... {Tags:[...]}}), so {@link #tick()} also runs this
-     *     once if it has never been applied.
-     * </p>
-     */
-    private void initializeSpawn(RandomSource random, DifficultyInstance difficulty)
-    {
-        this.populateDefaultEquipmentSlots(random, difficulty);
-        this.setCustomName(this.updateName());
-        this.setCustomNameVisible(true);
-
-        // Since the server is lying to the client about this entity, we must manually
-        // set its max health as well.
-        // Mannequins by default have 20 health, so not doing this will make client-side
-        // entity health viewers think the mob has 20 health, when it actually has 100.
-        AttributeInstance instance = this.getAttribute(Attributes.MAX_HEALTH);
-        if (instance != null)
-        {
-            instance.setBaseValue(this.getAttributeBaseValue(Attributes.MAX_HEALTH));
-        }
-        this.setPersistenceRequired();
-        this.initialized = true;
+    protected String skinSignature() {
+        return SKIN_SIGNATURE;
     }
 
     @Override
-    public void tick()
-    {
-        if (!this.initialized && this.level() instanceof ServerLevel serverLevel)
-        {
-            this.initializeSpawn(serverLevel.getRandom(), serverLevel.getCurrentDifficultyAt(this.blockPosition()));
-        }
-        super.tick();
+    protected String name() {
+        return "FrozenAdventurer";
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output)
-    {
-        super.addAdditionalSaveData(output);
-        output.putBoolean(TAG_INITIALIZED, this.initialized);
-    }
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input)
-    {
-        super.readAdditionalSaveData(input);
-        this.initialized = input.getBooleanOr(TAG_INITIALIZED, false);
-    }
-
-    @Override
-    public void modifyRawTrackedData(List<SynchedEntityData.DataValue<?>> data, ServerPlayer player, boolean initial)
-    {
-        // Mob's flags byte sits at the same index as Avatar's main-hand field on the client.
-        // Different serializer type = client decode error, so never send it.
-        data.removeIf(dataValue -> dataValue.id() == Mob.DATA_MOB_FLAGS_ID.id());
-
-        if (!initial)
-        {
-            return;
-        }
-        data.add(SynchedEntityData.DataValue.create(Mannequin.DATA_PROFILE, ProfileUtils.createProfile(PROFILE_UUID, "FrozenAdventurer", SKIN_TEXTURE, SKIN_SIGNATURE)));
-        data.add(SynchedEntityData.DataValue.create(Mannequin.DATA_DESCRIPTION, Optional.empty())); // Hide the "NPC" label
-        data.add(SynchedEntityData.DataValue.create(Avatar.DATA_PLAYER_MODE_CUSTOMISATION, (byte) 0x7F)); // All skin layers on
+    protected UUID profileUUID() {
+        return PROFILE_UUID;
     }
 
     @Override

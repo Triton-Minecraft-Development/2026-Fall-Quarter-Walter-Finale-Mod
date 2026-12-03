@@ -1,6 +1,7 @@
 package net.tritonmc.walterfinale;
 
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -11,6 +12,7 @@ import net.tritonmc.walterfinale.damagetypes.WFDamageTypes;
 import net.tritonmc.walterfinale.entity.GoalRegistry;
 import net.tritonmc.walterfinale.entity.WFEntities;
 import net.tritonmc.walterfinale.entity.WalterEventHandler;
+import net.tritonmc.walterfinale.entity.miniboss.frostbittenassassin.FrostbittenAssassin;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -53,12 +55,18 @@ public class WalterFinale implements ModInitializer {
         return target -> target.position().distanceTo(center) <= radiusSqr;
     }
 
+    public static BlockPos toBlockPos(Vec3 v)
+    {
+        return new BlockPos((int) v.x, (int) v.y, (int) v.z);
+    }
+
     @Override
     public void onInitialize()
     {
         GoalRegistry.init();
         WFEntities.init();
         WFDamageTypes.init();
+        FrostbittenAssassin.initEvents();
         new WalterEventHandler();
         new WaveMarkerCommand();
     }

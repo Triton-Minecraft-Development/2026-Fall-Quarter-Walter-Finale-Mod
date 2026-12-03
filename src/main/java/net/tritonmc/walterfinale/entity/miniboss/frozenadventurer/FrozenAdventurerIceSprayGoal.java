@@ -87,7 +87,6 @@ public class FrozenAdventurerIceSprayGoal extends Goal {
     public void start()
     {
         this.ticks = 0;
-//        this.mob.getNavigation().stop();
         this.mob.setItemSlot(EquipmentSlot.MAINHAND, FrozenAdventurer.createIceSpray());
     }
 
@@ -106,7 +105,6 @@ public class FrozenAdventurerIceSprayGoal extends Goal {
             return;
         }
 
-//        this.mob.getNavigation().stop();
         if (this.ticks < WINDUP_TICKS)
         {
             this.mob.getLookControl().setLookAt(target, 30.0f, 30.0f);
