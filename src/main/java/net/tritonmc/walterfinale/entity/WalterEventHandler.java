@@ -36,9 +36,12 @@ public class WalterEventHandler implements ServerEntityEvents.Load {
         {
             return;
         }
-
+        if (mob.is(WFEntityTags.WALTER_MOB))
+        {
+            return;
+        }
         Optional<BiConsumer<? extends Mob, MobGoalsAccessor>> op = GoalRegistry.get(mob.getType());
-        if (op.isEmpty() && !mob.is(WFEntityTags.WALTER_MOB))
+        if (op.isEmpty())
         {
             MobGoalsAccessor goalsAccessor = (MobGoalsAccessor) mob;
             goalsAccessor.goalSelector().addGoal(0, new MarkerPathfinder(mob, 1.25f));
