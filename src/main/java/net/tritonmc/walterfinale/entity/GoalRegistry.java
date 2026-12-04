@@ -4,6 +4,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -57,17 +59,27 @@ public class GoalRegistry {
         return Optional.of(REGISTRY.get(entityType));
     }
 
+    private static void increaseFollowRange(Mob mob, double range)
+    {
+        AttributeInstance followRangeInstance = mob.getAttribute(Attributes.FOLLOW_RANGE);
+        if (followRangeInstance != null)
+        {
+            followRangeInstance.setBaseValue(range);
+        }
+    }
+
     public static void init()
     {
         register(EntityTypes.SNOW_GOLEM, (golem, mobGoalsAccessor) ->
         {
+            increaseFollowRange(golem, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD);
             GoalSelector goals = mobGoalsAccessor.goalSelector();
             GoalSelector targetGoals = mobGoalsAccessor.targetSelector();
 
             goals.removeAllGoals(Predicates.truePredicate());
             targetGoals.removeAllGoals(Predicates.truePredicate());
 
-            goals.addGoal(0, new MarkerPathfinder(golem, 1.25f, 30, MarkerPathfinder.DEFAULT_MAX_DISTANCE_FROM_MARKER));
+            goals.addGoal(0, new MarkerPathfinder(golem, 1.25f));
             goals.addGoal(0, new WalterPassengerPathfinder(golem, 1.25f, 30));
             goals.addGoal(1, new RangedAttackGoal(golem, 1.25f, 10, 15f));
             goals.addGoal(2, new WaterAvoidingRandomStrollGoal(golem, 1.0, 1.0000001E-5f));
@@ -80,6 +92,7 @@ public class GoalRegistry {
 
         register(EntityTypes.POLAR_BEAR, (polarBear, mobGoalsAccessor) ->
         {
+            increaseFollowRange(polarBear, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD);
             GoalSelector goalSelector = mobGoalsAccessor.goalSelector();
             GoalSelector targetGoals = mobGoalsAccessor.targetSelector();
 
@@ -88,7 +101,7 @@ public class GoalRegistry {
 
             goalSelector.addGoal(0, new FloatGoal(polarBear));
 
-            goalSelector.addGoal(0, new MarkerPathfinder(polarBear, 1.25f, 40, MarkerPathfinder.DEFAULT_MAX_DISTANCE_FROM_MARKER));
+            goalSelector.addGoal(0, new MarkerPathfinder(polarBear, 1.25f));
             goalSelector.addGoal(0, new WalterPassengerPathfinder(polarBear, 1.25f, 40));
             goalSelector.addGoal(1, polarBear.new PolarBearMeleeAttackGoal());
             goalSelector.addGoal(2, new LookAtPlayerGoal(polarBear, ServerPlayer.class, 6.0f));

@@ -94,7 +94,7 @@ public class FrozenAdventurer extends AbstractPlayerMonster<FrozenAdventurer> im
                 .add(Attributes.MAX_HEALTH, 150)
                 .add(Attributes.ATTACK_DAMAGE, 12)
                 .add(Attributes.MOVEMENT_SPEED, 0.28)
-                .add(Attributes.FOLLOW_RANGE, 32)
+                .add(Attributes.FOLLOW_RANGE, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 10);
     }
 
@@ -133,12 +133,12 @@ public class FrozenAdventurer extends AbstractPlayerMonster<FrozenAdventurer> im
     {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(0, new EatGoldenAppleGoal<>(this, 0.3f, 0.5f));
-        this.goalSelector.addGoal(0, new MarkerPathfinder(this, 1.25f, 50, 200));
-        this.goalSelector.addGoal(0, new WalterPassengerPathfinder(this, 1.25f, 50));
+        this.goalSelector.addGoal(0, new MarkerPathfinder(this, 1.25f, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD, 200));
+        this.goalSelector.addGoal(0, new WalterPassengerPathfinder(this, 1.25f, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD));
 
         this.goalSelector.addGoal(1, new FrozenAdventurerIceSprayGoal(this, 8, 30, ICE_SPRAY_DAMAGE, 300, 300));
-        this.goalSelector.addGoal(2, new FrozenAdventurerMeleeGoal(this, 1.2, 5, 7, 20, 16));
-        this.goalSelector.addGoal(2, new FrozenAdventurerBowGoal(this, 4, 20, 10, 20, 10, BOW_DAMAGE, 3.0f, 1.0f));
+        this.goalSelector.addGoal(1, new FrozenAdventurerMeleeGoal(this, 1.2, 10, 15, 30, 25));
+        this.goalSelector.addGoal(1, new FrozenAdventurerBowGoal(this, 7, 30, 10, 20, 10, BOW_DAMAGE, 3.0f, 1.0f));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, ServerPlayer.class, 8.0f));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 

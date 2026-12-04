@@ -15,7 +15,7 @@ import java.util.Optional;
 
 public class MarkerPathfinder extends Goal {
 
-    public static final double DEFAULT_TARGET_DISTANCE_THRESHOLD = 20;
+    public static final double DEFAULT_TARGET_DISTANCE_THRESHOLD = 75;
     public static final double DEFAULT_MAX_DISTANCE_FROM_MARKER = 100;
 
     private final Mob mob;
