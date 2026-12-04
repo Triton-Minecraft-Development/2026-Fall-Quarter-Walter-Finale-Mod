@@ -1,11 +1,8 @@
 package net.tritonmc.walterfinale.entity.miniboss.frozenadventurer;
 
-import eu.pb4.polymer.core.api.entity.PolymerEntity;
-import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -13,38 +10,25 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.golem.SnowGolem;
-import net.minecraft.world.entity.animal.polarbear.PolarBear;
-import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.tritonmc.walterfinale.WalterFinale;
 import net.tritonmc.walterfinale.damagetypes.WFDamageTypes;
 import net.tritonmc.walterfinale.entity.AbstractPlayerMonster;
-import net.tritonmc.walterfinale.entity.NamedEntity;
 import net.tritonmc.walterfinale.entity.WFEntities;
 import net.tritonmc.walterfinale.entity.miniboss.EatGoldenAppleGoal;
 import net.tritonmc.walterfinale.entity.pathfind.MarkerPathfinder;
 import net.tritonmc.walterfinale.entity.pathfind.WalterPassengerPathfinder;
 import net.tritonmc.walterfinale.util.ItemUtils;
-import net.tritonmc.walterfinale.util.ProfileUtils;
-import org.jspecify.annotations.Nullable;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -73,6 +57,12 @@ public class FrozenAdventurer extends AbstractPlayerMonster<FrozenAdventurer> im
     private static final float BOW_DAMAGE = 4;
     private static final float AURA_DAMAGE = 2;
 
+    private static final double BOW_MIN_RANGE = 10;
+    private static final double BOW_MAX_RANGE = 25;
+
+    private static final int MAX_BOW_SHOTS = 5;
+    private static final int BOW_SHOT_RECOVERY_INTERVAL = 40;
+
     public static ItemStack createIceSpray()
     {
         return ItemUtils.createModifiedItem(Items.BREEZE_ROD, itemStack ->
@@ -100,12 +90,16 @@ public class FrozenAdventurer extends AbstractPlayerMonster<FrozenAdventurer> im
 
     private int iceSprayCooldown;
     private int goldenAppleCooldown;
+    private int remainingBowShots;
+    private boolean bowExhausted;
+    private boolean bowActive;
 
     public FrozenAdventurer(EntityType<? extends FrozenAdventurer> type, Level level)
     {
         super(type, level);
         this.iceSprayCooldown = 60;
         this.goldenAppleCooldown = 0;
+        this.remainingBowShots = MAX_BOW_SHOTS;
     }
 
     @Override
@@ -136,9 +130,12 @@ public class FrozenAdventurer extends AbstractPlayerMonster<FrozenAdventurer> im
         this.goalSelector.addGoal(0, new MarkerPathfinder(this, 1.25f, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD, 200));
         this.goalSelector.addGoal(0, new WalterPassengerPathfinder(this, 1.25f, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD));
 
-        this.goalSelector.addGoal(1, new FrozenAdventurerIceSprayGoal(this, 8, 30, ICE_SPRAY_DAMAGE, 300, 300));
-        this.goalSelector.addGoal(1, new FrozenAdventurerMeleeGoal(this, 1.2, 10, 15, 30, 25));
-        this.goalSelector.addGoal(1, new FrozenAdventurerBowGoal(this, 7, 30, 10, 20, 10, BOW_DAMAGE, 3.0f, 1.0f));
+        // Ice spray sits above melee/bow so it can cut in as soon as it's off cooldown (melee now runs at every
+        // distance the bow doesn't cover, so at the same priority the spray would never get a chance to start)
+        this.goalSelector.addGoal(0, new FrozenAdventurerIceSprayGoal(this, 8, 30, ICE_SPRAY_DAMAGE, 300, 300));
+        // Melee covers everything the bow doesn't (closer than BOW_MIN_RANGE, farther than BOW_MAX_RANGE, or no line of sight)
+        this.goalSelector.addGoal(1, new FrozenAdventurerMeleeGoal(this, 1.2, BOW_MIN_RANGE, BOW_MAX_RANGE, 1.0));
+        this.goalSelector.addGoal(1, new FrozenAdventurerBowGoal(this, BOW_MIN_RANGE, BOW_MAX_RANGE, 10, 10, BOW_DAMAGE, 3.0f, 1.0f));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, ServerPlayer.class, 8.0f));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 
@@ -157,6 +154,10 @@ public class FrozenAdventurer extends AbstractPlayerMonster<FrozenAdventurer> im
         if (this.goldenAppleCooldown > 0)
         {
             this.goldenAppleCooldown--;
+        }
+        if (this.tickCount % BOW_SHOT_RECOVERY_INTERVAL == 0 && !this.bowActive)
+        {
+            this.setRemainingBowShots(this.remainingBowShots + 1);
         }
         if (!this.isAlive())
         {
@@ -230,6 +231,43 @@ public class FrozenAdventurer extends AbstractPlayerMonster<FrozenAdventurer> im
     public void setIceSprayCooldown(int cooldown)
     {
         this.iceSprayCooldown = cooldown;
+    }
+
+    public int getRemainingBowShots()
+    {
+        return this.remainingBowShots;
+    }
+
+    public void setRemainingBowShots(int remainingBowShots)
+    {
+        this.remainingBowShots = Math.clamp(remainingBowShots, 0, MAX_BOW_SHOTS);
+        if (this.remainingBowShots <= 0)
+        {
+            this.bowExhausted = true;
+        } else if (this.remainingBowShots >= MAX_BOW_SHOTS)
+        {
+            this.bowExhausted = false;
+        }
+    }
+
+    public void decrementBowShot()
+    {
+        this.setRemainingBowShots(this.remainingBowShots - 1);
+    }
+
+    /**
+     * Once the bow capacity is emptied, the bow stays locked until it has fully recovered, forcing the
+     * Frozen Adventurer to close in instead of trickling out a shot every time one recovers
+     * @return True if the bow can currently be used
+     */
+    public boolean canUseBow()
+    {
+        return !this.bowExhausted && this.remainingBowShots > 0;
+    }
+
+    public void setBowActive(boolean active)
+    {
+        this.bowActive = active;
     }
 
     @Override
