@@ -48,7 +48,7 @@ public class FrostbittenAssassin extends AbstractPlayerMonster<FrostbittenAssass
     {
         return createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 120)
-                .add(Attributes.ATTACK_DAMAGE, 8)
+                .add(Attributes.ATTACK_DAMAGE, 4)
                 .add(Attributes.MOVEMENT_SPEED, 0.36)
                 .add(Attributes.FOLLOW_RANGE, 32)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 10);

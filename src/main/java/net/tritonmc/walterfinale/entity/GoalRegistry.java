@@ -35,6 +35,10 @@ public class GoalRegistry {
         T typedMob = (T) mob;
         if (REGISTRY.get(typedMob.getType()) != null && REGISTRY.containsKey(typedMob.getType()))
         {
+            if (forPresent == null)
+            {
+                return;
+            }
             forPresent.accept(typedMob, (MobGoalsAccessor) mob);
         }
     }
