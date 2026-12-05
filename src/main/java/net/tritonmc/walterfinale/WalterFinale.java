@@ -13,6 +13,7 @@ import net.tritonmc.walterfinale.entity.GoalRegistry;
 import net.tritonmc.walterfinale.entity.WFEntities;
 import net.tritonmc.walterfinale.entity.WalterEventHandler;
 import net.tritonmc.walterfinale.entity.miniboss.frostbittenassassin.FrostbittenAssassin;
+import net.tritonmc.walterfinale.entity.spell.IceSpikeManager;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -67,6 +68,7 @@ public class WalterFinale implements ModInitializer {
         WFEntities.init();
         WFDamageTypes.init();
         FrostbittenAssassin.initEvents();
+        IceSpikeManager.init();
         new WalterEventHandler();
         new WaveMarkerCommand();
     }

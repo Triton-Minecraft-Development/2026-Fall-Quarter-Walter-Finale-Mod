@@ -80,7 +80,7 @@ public class GoalRegistry {
             targetGoals.removeAllGoals(Predicates.truePredicate());
 
             goals.addGoal(0, new MarkerPathfinder(golem, 1.25f));
-            goals.addGoal(0, new WalterPassengerPathfinder(golem, 1.25f, 30));
+            goals.addGoal(0, new WalterPassengerPathfinder(golem, 1.25f, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD));
             goals.addGoal(1, new RangedAttackGoal(golem, 1.25f, 10, 15f));
             goals.addGoal(2, new WaterAvoidingRandomStrollGoal(golem, 1.0, 1.0000001E-5f));
             goals.addGoal(3, new LookAtPlayerGoal(golem, ServerPlayer.class, 6.0f));
@@ -102,7 +102,7 @@ public class GoalRegistry {
             goalSelector.addGoal(0, new FloatGoal(polarBear));
 
             goalSelector.addGoal(0, new MarkerPathfinder(polarBear, 1.25f));
-            goalSelector.addGoal(0, new WalterPassengerPathfinder(polarBear, 1.25f, 40));
+            goalSelector.addGoal(0, new WalterPassengerPathfinder(polarBear, 1.25f, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD));
             goalSelector.addGoal(1, polarBear.new PolarBearMeleeAttackGoal());
             goalSelector.addGoal(2, new LookAtPlayerGoal(polarBear, ServerPlayer.class, 6.0f));
             goalSelector.addGoal(3, new RandomLookAroundGoal(polarBear));
