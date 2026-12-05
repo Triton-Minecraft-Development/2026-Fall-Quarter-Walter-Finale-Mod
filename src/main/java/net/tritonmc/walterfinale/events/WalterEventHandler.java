@@ -119,7 +119,7 @@ public class WalterEventHandler implements ServerEntityEvents.Load, ServerLiving
         player.modifyAttached(WFDataAttachments.HITS_BLOCKED, ShieldBlockData::incrementBlock);
         ShieldBlockData shieldBlockData = player.getAttachedOrCreate(WFDataAttachments.HITS_BLOCKED);
         int hitsBlocked = shieldBlockData.getHitsBlocked();
-        if (hitsBlocked >= 5)
+        if (hitsBlocked >= WalterFinale.MAX_HITS_BLOCKED)
         {
             player.getCooldowns().addCooldown(new ItemStack(Items.SHIELD), 100);
             player.modifyAttached(WFDataAttachments.HITS_BLOCKED, data -> data.resetHitsBlocked().resetTick());
