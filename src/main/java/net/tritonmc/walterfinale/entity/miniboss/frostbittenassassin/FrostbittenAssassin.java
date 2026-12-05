@@ -50,7 +50,7 @@ public class FrostbittenAssassin extends AbstractPlayerMonster<FrostbittenAssass
                 .add(Attributes.MAX_HEALTH, 120)
                 .add(Attributes.ATTACK_DAMAGE, 4)
                 .add(Attributes.MOVEMENT_SPEED, 0.36)
-                .add(Attributes.FOLLOW_RANGE, 32)
+                .add(Attributes.FOLLOW_RANGE, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 10);
     }
 
@@ -97,8 +97,8 @@ public class FrostbittenAssassin extends AbstractPlayerMonster<FrostbittenAssass
     protected void registerGoals()
     {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(0, new MarkerPathfinder(this, 1.25f, 50, 200));
-        this.goalSelector.addGoal(0, new WalterPassengerPathfinder(this, 1.25, 50));
+        this.goalSelector.addGoal(0, new MarkerPathfinder(this, 1.25f, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD, 200));
+        this.goalSelector.addGoal(0, new WalterPassengerPathfinder(this, 1.25, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD));
 
         this.goalSelector.addGoal(0, new JumpAttackGoal(20)); // This move should be used once available
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25f, true));

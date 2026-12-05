@@ -2,11 +2,17 @@ package net.tritonmc.walterfinale.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.tritonmc.walterfinale.WalterFinale;
 import net.tritonmc.walterfinale.damagetypes.WFDamageTypes;
 import net.tritonmc.walterfinale.entity.NamedEntity;
 import net.tritonmc.walterfinale.util.NameUtils;
@@ -30,6 +36,19 @@ public abstract class LivingEntityMixin {
             return;
         }
         LivingEntity entity = (LivingEntity) (Object) this;
+        if (source.getDirectEntity() != null)
+        {
+            if (source.getDirectEntity() instanceof Projectile projectile)
+            {
+                if (projectile.getOwner() != null && entity.entityTags().contains(WalterFinale.MOD_ID) && entity instanceof Mob mob)
+                {
+                    if (projectile.getOwner() instanceof ServerPlayer player)
+                    {
+                        mob.setTarget(player);
+                    }
+                }
+            }
+        }
         if (!(entity instanceof NamedEntity<?> namedEntity))
         {
             NameUtils.updateName(entity);

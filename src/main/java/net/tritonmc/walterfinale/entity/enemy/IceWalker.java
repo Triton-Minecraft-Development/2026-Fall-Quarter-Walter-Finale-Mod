@@ -75,7 +75,7 @@ public class IceWalker extends AbstractPlayerMonster<IceWalker> {
                 .add(Attributes.MAX_HEALTH, 15)
                 .add(Attributes.ATTACK_DAMAGE, 2)
                 .add(Attributes.MOVEMENT_SPEED, 0.25)
-                .add(Attributes.FOLLOW_RANGE, 32)
+                .add(Attributes.FOLLOW_RANGE, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 4);
     }
 
@@ -124,8 +124,8 @@ public class IceWalker extends AbstractPlayerMonster<IceWalker> {
     protected void registerGoals()
     {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(0, new MarkerPathfinder(this, 1.25f, 50, 150));
-        this.goalSelector.addGoal(0, new WalterPassengerPathfinder(this, 1.25f, 50));
+        this.goalSelector.addGoal(0, new MarkerPathfinder(this, 1.25f, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD, 150));
+        this.goalSelector.addGoal(0, new WalterPassengerPathfinder(this, 1.25f, MarkerPathfinder.DEFAULT_TARGET_DISTANCE_THRESHOLD));
 
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25f, true));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, ServerPlayer.class, 8.0f));

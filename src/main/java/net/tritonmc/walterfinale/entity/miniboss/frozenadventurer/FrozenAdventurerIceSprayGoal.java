@@ -59,7 +59,7 @@ public class FrozenAdventurerIceSprayGoal extends Goal {
     @Override
     public boolean canUse()
     {
-        if (this.mob.getIceSprayCooldown() > 0)
+        if (this.mob.getIceSprayCooldown() != 0)
         {
             return false;
         }

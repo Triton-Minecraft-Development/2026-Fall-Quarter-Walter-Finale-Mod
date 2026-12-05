@@ -4,14 +4,23 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 
+/**
+ * Melee/chase goal for the Frozen Adventurer.
+ * <p>
+ *     This goal is active whenever the {@link FrozenAdventurerBowGoal} can't be: when the target is closer than the
+ *     bow's minimum range, farther than the bow's maximum range, or hidden. This guarantees there is no distance
+ *     band where neither goal runs (which previously caused the Frozen Adventurer to stand still in front of its
+ *     target without attacking).
+ * </p>
+ */
 public class FrozenAdventurerMeleeGoal extends MeleeAttackGoal {
 
     private static final int UNSEEN_GRACE_TICKS = 20;
     private final FrozenAdventurer adventurer;
-    private final double engageDistSqr;
-    private final double disengageDistSqr;
-    private final double chaseStartSqr;
-    private final double chaseStopSqr;
+    private final double bowMinRangeSqr;
+    private final double bowMaxRangeSqr;
+    private final double releaseNearSqr;
+    private final double releaseFarSqr;
 
     private int lastSeenTick = Integer.MIN_VALUE / 2;
 
@@ -19,19 +28,21 @@ public class FrozenAdventurerMeleeGoal extends MeleeAttackGoal {
      *
      * @param mob The Frozen Adventurer
      * @param speedModifier Speed modifier while the mob is moving
-     * @param engageDistSqr Start melee attack inside this distance
-     * @param disengageDistSqr Keep melee active until the target is beyond this
-     * @param chaseStartSqr Start chasing beyond this (bow's max range)
-     * @param chaseStopSqr Stop chasing once back inside this
+     * @param bowMinRange The bow goal's minimum range. Melee/chase is used closer than this
+     * @param bowMaxRange The bow goal's maximum range. Chasing is used beyond this
+     * @param hysteresis Extra distance (in blocks) past each bow boundary before this goal hands control back to the
+     *                   bow goal, preventing rapid switching right at the boundary
      */
-    public FrozenAdventurerMeleeGoal(FrozenAdventurer mob, double speedModifier, double engageDistSqr, double disengageDistSqr, double chaseStartSqr, double chaseStopSqr)
+    public FrozenAdventurerMeleeGoal(FrozenAdventurer mob, double speedModifier, double bowMinRange, double bowMaxRange, double hysteresis)
     {
         super(mob, speedModifier, true); // Should follow even without line of sight
         this.adventurer = mob;
-        this.engageDistSqr = engageDistSqr;
-        this.disengageDistSqr = disengageDistSqr;
-        this.chaseStartSqr = chaseStartSqr;
-        this.chaseStopSqr = chaseStopSqr;
+        this.bowMinRangeSqr = bowMinRange * bowMinRange;
+        this.bowMaxRangeSqr = bowMaxRange * bowMaxRange;
+        double releaseNear = bowMinRange + hysteresis;
+        double releaseFar = Math.max(releaseNear, bowMaxRange - hysteresis);
+        this.releaseNearSqr = releaseNear * releaseNear;
+        this.releaseFarSqr = releaseFar * releaseFar;
     }
 
     @Override
@@ -42,8 +53,12 @@ public class FrozenAdventurerMeleeGoal extends MeleeAttackGoal {
         {
             return false;
         }
+        if (!this.adventurer.canUseBow())
+        {
+            return super.canUse();
+        }
         double distSqr = this.adventurer.distanceToSqr(target);
-        boolean wanted = distSqr <= this.engageDistSqr || distSqr >= this.chaseStartSqr || this.targetHidden(target);
+        boolean wanted = distSqr < this.bowMinRangeSqr || distSqr > this.bowMaxRangeSqr || this.targetHidden(target);
         return wanted && super.canUse();
     }
 
@@ -55,8 +70,12 @@ public class FrozenAdventurerMeleeGoal extends MeleeAttackGoal {
         {
             return false;
         }
+        if (!this.adventurer.canUseBow())
+        {
+            return super.canContinueToUse(); // Bow is out: keep chasing regardless of distance
+        }
         double distSqr = this.adventurer.distanceToSqr(target);
-        boolean wanted = distSqr <= this.disengageDistSqr || distSqr >= this.chaseStopSqr || this.targetHidden(target);
+        boolean wanted = distSqr < this.releaseNearSqr || distSqr > this.releaseFarSqr || this.targetHidden(target);
         return wanted && super.canContinueToUse();
     }
 

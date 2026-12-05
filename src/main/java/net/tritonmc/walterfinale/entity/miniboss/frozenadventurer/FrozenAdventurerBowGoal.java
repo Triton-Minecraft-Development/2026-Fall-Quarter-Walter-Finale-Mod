@@ -24,7 +24,6 @@ public class FrozenAdventurerBowGoal extends Goal {
     private final double minRangeSqr;
     private final double maxRangeSqr;
     private final int bowAnimationTicks; // Interval between bow shots
-    private final int drawTicks; // The draw time to set the bow to
     private final int cooldownTicks;
     private final double arrowDamage;
     private final float arrowSpeed;
@@ -41,13 +40,12 @@ public class FrozenAdventurerBowGoal extends Goal {
 
     private Vec3 targetVelocity = Vec3.ZERO;
 
-    public FrozenAdventurerBowGoal(FrozenAdventurer mob, double minRange, double maxRange, int bowAnimationTicks, int drawTicks, int cooldownTicks, double arrowDamage, float arrowSpeed, float inaccuracy)
+    public FrozenAdventurerBowGoal(FrozenAdventurer mob, double minRange, double maxRange, int bowAnimationTicks, int cooldownTicks, double arrowDamage, float arrowSpeed, float inaccuracy)
     {
         this.mob = mob;
         this.minRangeSqr = minRange * minRange;
         this.maxRangeSqr = maxRange * maxRange;
         this.bowAnimationTicks = bowAnimationTicks;
-        this.drawTicks = drawTicks;
         this.cooldownTicks = cooldownTicks;
         this.arrowDamage = arrowDamage;
         this.arrowSpeed = arrowSpeed;
@@ -63,6 +61,10 @@ public class FrozenAdventurerBowGoal extends Goal {
         {
             return false;
         }
+        if (!this.mob.canUseBow())
+        {
+            return false;
+        }
         double distSqr = this.mob.distanceToSqr(target);
         return distSqr >= this.minRangeSqr && distSqr <= this.maxRangeSqr && this.mob.getSensing().hasLineOfSight(target);
     }
@@ -75,7 +77,7 @@ public class FrozenAdventurerBowGoal extends Goal {
         {
             return false;
         }
-        if (this.lostSightTicks > 40)
+        if (this.lostSightTicks > 40 || !this.mob.canUseBow())
         {
             return false;
         }
@@ -94,6 +96,7 @@ public class FrozenAdventurerBowGoal extends Goal {
         this.lostSightTicks = 0;
         this.lastTargetPos = null;
         this.targetVelocity = Vec3.ZERO;
+        this.mob.setBowActive(true);
     }
 
     @Override
@@ -106,6 +109,7 @@ public class FrozenAdventurerBowGoal extends Goal {
             this.mob.setItemSlot(EquipmentSlot.MAINHAND, this.previousMainHand);
             this.previousMainHand = null;
         }
+        this.mob.setBowActive(false);
     }
 
     @Override
@@ -122,6 +126,7 @@ public class FrozenAdventurerBowGoal extends Goal {
         {
             return;
         }
+        this.trackTargetVelocity(target);
         this.mob.getNavigation().stop();
         this.mob.getLookControl().setLookAt(target, 30.0f, 30.0f);
 
@@ -189,6 +194,7 @@ public class FrozenAdventurerBowGoal extends Goal {
         this.mob.playSound(SoundEvents.ARROW_SHOOT, 1.0F,
                 1.0F / (this.mob.getRandom().nextFloat() * 0.4F + 0.8F));
         this.mob.level().addFreshEntity(arrow);
+        this.mob.decrementBowShot();
     }
 
     private record Trajectory(double pitch, int ticks) {}
