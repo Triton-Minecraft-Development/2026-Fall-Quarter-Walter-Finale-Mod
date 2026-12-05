@@ -7,11 +7,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.tritonmc.walterfinale.attachments.WFDataAttachments;
 import net.tritonmc.walterfinale.command.WaveMarkerCommand;
 import net.tritonmc.walterfinale.damagetypes.WFDamageTypes;
 import net.tritonmc.walterfinale.entity.GoalRegistry;
 import net.tritonmc.walterfinale.entity.WFEntities;
-import net.tritonmc.walterfinale.entity.WalterEventHandler;
+import net.tritonmc.walterfinale.events.WalterEventHandler;
 import net.tritonmc.walterfinale.entity.miniboss.frostbittenassassin.FrostbittenAssassin;
 
 import java.util.List;
@@ -21,9 +22,18 @@ public class WalterFinale implements ModInitializer {
 
     public static final String MOD_ID = "walter_finale";
 
+    public static final Identifier FINALE_DIMENSION_ID = Identifier.fromNamespaceAndPath("finale", "event");
+
+    public static final int MAX_HITS_BLOCKED = 5;
+
     public static Identifier of(String path)
     {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
+
+    public static boolean isFinaleDimension(ServerLevel level)
+    {
+        return level.dimension().identifier().equals(FINALE_DIMENSION_ID);
     }
 
     public static <T extends Entity> List<T> getEntitiesInRadius(ServerLevel level, Class<T> clazz, Vec3 center, double radius)
@@ -63,6 +73,7 @@ public class WalterFinale implements ModInitializer {
     @Override
     public void onInitialize()
     {
+        WFDataAttachments.init();
         GoalRegistry.init();
         WFEntities.init();
         WFDamageTypes.init();

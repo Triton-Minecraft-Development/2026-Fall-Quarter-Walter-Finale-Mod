@@ -5,9 +5,11 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "EntityMixin",
+    "ItemMixin",
     "LivingEntityMixin",
     "MobGoalsAccessor",
     "ServerLevelMixin",
+    "ServerPlayerMixin",
     "SnowballMixin"
   ],
   "injectors": {
